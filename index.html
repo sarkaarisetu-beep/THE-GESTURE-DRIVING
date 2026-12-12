@@ -486,10 +486,18 @@ function startGame(){
  
 }
 function endGame(){
- running=false;
- $("finalScore").textContent=score;
- $("gameOver").classList.add("show");
- crashSound();
+  running=false;
+
+  $("finalScore").textContent=score;
+  $("gameOver").classList.add("show");
+
+  // Reset speed after crash
+  gameSpeed=1;
+  elapsedSeconds=0;
+
+  $("speed").textContent="1.00x";
+
+  crashSound();
 }
 function restartGame(){startGame()}
 
