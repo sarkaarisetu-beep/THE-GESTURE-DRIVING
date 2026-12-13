@@ -3,7 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
 <title>THE GESTURE DRIVING</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
@@ -11,643 +12,711 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  background:#050914;color:white;
-  font-family:Arial,Helvetica,sans-serif;
-  overflow:hidden;user-select:none
-}
-button{cursor:pointer;font-weight:900;border:0}
-.screen{
-  position:fixed;inset:0;display:none;
-  align-items:center;justify-content:center;
-  flex-direction:column;text-align:center;
-  padding:20px;overflow-y:auto;
-  background:radial-gradient(circle at center,#172b48,#050914 70%);
-}
+html,body{width:100%;min-height:100%;background:#070b14;color:white;font-family:Arial,sans-serif}
+body{overscroll-behavior:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:20px}
 .screen.active{display:flex}
-h1{
-  font-size:clamp(38px,8vw,85px);
-  font-weight:1000;letter-spacing:3px;
-  color:#fff;text-shadow:0 0 25px #00c8ff;
+#intro,#garage,#prepare{align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#intro{background:radial-gradient(circle at center,#173b60,#070b14 70%)}
+.logo{font-size:clamp(38px,7vw,78px);font-weight:1000;letter-spacing:5px;color:#45d9ff;text-shadow:0 0 30px #00bfff;animation:appear 1s ease}
+@keyframes appear{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.subtitle{color:#a9c7dc;letter-spacing:4px;margin:18px 0 35px}
+.mainBtn{padding:14px 28px;border-radius:9px;background:#43d9ff;color:#06101d;font-weight:bold;border:0;box-shadow:0 0 22px #00bfff55}
+.mainBtn:active{transform:scale(.97)}
+.heading{font-size:clamp(26px,5vw,36px);color:#4bdcff;margin-bottom:10px}
+.muted{color:#9db2c7;margin-bottom:22px}
+.controls{color:#91a9bc;margin-top:12px;font-size:12px}
+#garage{background:linear-gradient(135deg,#07101f,#10233a)}
+.carGrid{display:grid;grid-template-columns:repeat(4,minmax(120px,180px));gap:14px;width:min(800px,95%);margin-bottom:22px}
+.carCard{background:#14263b;border:2px solid #29445d;border-radius:12px;padding:12px;transition:.2s}
+.carCard.selected{border-color:#43d9ff;box-shadow:0 0 18px #00bfff55}
+.carArt{height:90px;display:flex;align-items:center;justify-content:center}
+.carArt svg{width:65px;height:90px}
+.carName{font-size:13px;margin-top:8px}
+.preparePanel{width:min(560px,96%);background:#12243a;border:1px solid #31516e;padding:22px;border-radius:16px}
+#prepare{background:radial-gradient(circle,#102b47,#070b14)}
+video{display:none}
+#prepareVideo{display:block;width:min(360px,100%);aspect-ratio:4/3;object-fit:cover;background:#02050a;border-radius:12px;margin:15px auto;border:2px solid #43d9ff;transform:scaleX(-1)}
+#cameraStatus{color:#fbbf24;margin:12px 0;font-size:14px}
+.setupButtons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.secondaryBtn{padding:13px 20px;border-radius:9px;background:#263d54;color:white;border:1px solid #52708c;font-weight:bold}
+#game{padding:8px;flex-direction:column;align-items:center;justify-content:flex-start}
+.topbar{width:min(850px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.stat{background:#14263b;padding:9px 14px;border-radius:8px;border:1px solid #29445d;font-size:13px}
+.stat span{color:#4bdcff;font-weight:bold}
+.gameArea{position:relative;width:min(620px,96vw);height:min(72vh,760px);height:min(72dvh,760px);min-height:390px;overflow:hidden;background:#303b3b;border:2px solid #52616b;border-radius:10px}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#webcamBox{position:absolute;top:10px;left:10px;width:112px;height:84px;border:2px solid #4bdcff;border-radius:8px;overflow:hidden;background:#02050a;z-index:3}
+#gameVideo{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#webcamLabel{position:absolute;top:99px;left:10px;background:#06101dcc;padding:5px 7px;border-radius:5px;font-size:9px;color:#4ade80;z-index:3}
+#laneMessage{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:#07101dcc;padding:8px 12px;border-radius:8px;font-size:10px;white-space:nowrap;z-index:3}
+#gameOver{position:absolute;inset:0;background:#050b13ed;display:none;z-index:5;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#gameOver.show{display:flex}
+#gameOver h2{font-size:42px;color:#ff4e5e;margin-bottom:10px}
+#gameOver p{margin-bottom:20px}
+.mobileControls{display:none;width:min(620px,96vw);gap:16px;margin-top:10px}
+.mobileControls button{flex:1;min-height:54px;border-radius:12px;background:#12304b;border:2px solid #43d9ff;color:white;font-size:24px;font-weight:bold;user-select:none}
+.mobileControls button:active{background:#087da4}
+@media(max-width:700px){
+ .screen{padding:12px}
+ .logo{letter-spacing:2px}
+ .subtitle{font-size:11px;letter-spacing:2px}
+ .carGrid{grid-template-columns:repeat(2,minmax(110px,1fr));gap:9px}
+ .carCard{padding:8px}
+ .carArt{height:70px}
+ .carArt svg{height:70px}
+ #game{padding:6px}
+ .topbar{justify-content:space-around;gap:4px}
+ .stat{padding:8px 6px;font-size:11px}
+ .topbar .mainBtn{font-size:10px;padding:9px}
+ .gameArea{width:100%;height:63dvh;min-height:350px;max-height:650px}
+ .mobileControls{display:flex}
+ #webcamBox{width:90px;height:68px;top:7px;left:7px}
+ #webcamLabel{top:78px;left:7px;font-size:8px}
+ #laneMessage{font-size:9px;bottom:7px}
+ .controls{font-size:10px}
 }
-h2{font-size:clamp(24px,5vw,40px);margin-bottom:15px}
-.subtitle{color:#9db6d3;margin:15px 0 25px}
-.primary{
-  background:linear-gradient(135deg,#00d9ff,#006bff);
-  color:white;padding:16px 30px;border-radius:12px;
-  font-size:17px;box-shadow:0 0 25px #008cff66;
+@media(max-width:380px){
+ .stat{font-size:10px;padding:7px 4px}
+ .gameArea{height:59dvh}
 }
-.secondary{
-  background:#243650;color:white;padding:13px 22px;
-  border-radius:10px;margin:8px
-}
-.primary:active,.secondary:active{transform:scale(.96)}
-.car-grid{
-  display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));
-  gap:12px;width:min(900px,95vw);margin:20px 0
-}
-.car-option{
-  background:#14243b;border:2px solid #344c69;
-  border-radius:14px;padding:15px 7px;
-  color:white;transition:.2s
-}
-.car-option.selected{
-  border-color:#00d9ff;background:#123d58;
-  box-shadow:0 0 20px #00c8ff55
-}
-.car-emoji{font-size:38px;display:block;margin-bottom:8px}
-.car-option small{color:#a9c1dc}
-#prepareScreen video{
-  width:min(420px,85vw);border-radius:15px;
-  border:2px solid #00d9ff;background:#111;
-  transform:scaleX(-1);margin:15px
-}
-#game{
-  position:fixed;inset:0;display:none;background:#111
-}
-#game.active{display:block}
-canvas{width:100%;height:100%;display:block}
-#hud{
-  position:absolute;top:10px;left:10px;right:10px;
-  display:flex;justify-content:center;gap:9px;
-  flex-wrap:wrap;pointer-events:none
-}
-.stat{
-  background:#071321dd;border:1px solid #41617c;
-  padding:9px 13px;border-radius:9px;
-  font-size:13px;font-weight:900
-}
-#dhoomBtn{
-  position:absolute;right:12px;top:45%;
-  transform:translateY(-50%);
-  z-index:5;background:linear-gradient(135deg,#ffae00,#f32d24);
-  color:white;border:2px solid #ffe08a;
-  border-radius:12px;padding:14px 10px;
-  max-width:145px;font-size:12px;
-  box-shadow:0 0 20px #ff550088
-}
-#dhoomBtn.playing{background:#8b1717}
-#controls{
-  position:absolute;bottom:20px;left:0;right:0;
-  display:flex;justify-content:center;gap:25px
-}
-.control-btn{
-  width:72px;height:65px;border-radius:16px;
-  color:white;background:#087fc9dd;
-  border:2px solid #8bdfff;font-size:28px
-}
-#cameraStatus{
-  position:absolute;bottom:95px;left:10px;
-  background:#071321dd;padding:8px 12px;
-  border-radius:8px;font-size:12px;color:#aeeaff
-}
-#gameOver{
-  position:absolute;inset:0;display:none;
-  align-items:center;justify-content:center;
-  flex-direction:column;text-align:center;
-  background:#030914eF;z-index:8;padding:20px
-}
-#gameOver.active{display:flex}
-#gameOver h2{font-size:55px;color:#ff4242}
-#gameOver p{margin:10px;font-size:19px}
-#gameOver button{margin:8px}
-#touchHint{font-size:12px;color:#8fa9c4;margin-top:12px}
-@media(max-width:650px){
-  .car-grid{grid-template-columns:repeat(2,minmax(110px,1fr))}
-  #hud{justify-content:flex-start;max-width:80%}
-  .stat{font-size:11px;padding:7px}
-  #dhoomBtn{right:5px;top:40%;font-size:10px;max-width:90px;padding:10px 6px}
-  .control-btn{width:65px;height:60px}
+@media(max-height:500px) and (orientation:landscape){
+ #game{min-height:100dvh}
+ .topbar{margin-bottom:5px}
+ .gameArea{height:68dvh;min-height:220px;width:min(70vw,600px)}
+ .mobileControls{width:min(70vw,600px)}
+ .mobileControls button{min-height:40px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- INTRO -->
-<section id="introScreen" class="screen active">
-  <h1>THE GESTURE<br>DRIVING</h1>
-  <p class="subtitle">CONTROL THE ROAD WITH YOUR HANDS</p>
-  <button class="primary" onclick="showGarage()">START ENGINE ⚡</button>
-  <p id="touchHint">Gesture • Keyboard • Touch Controls</p>
+<section id="intro" class="screen active">
+ <div class="logo">THE GESTURE<br>DRIVING</div>
+ <div class="subtitle">CONTROL THE ROAD WITH YOUR HAND</div>
+ <button class="mainBtn" onclick="showGarage()">START ENGINE</button>
+ <p class="controls">Webcam • Touch • Keyboard</p>
 </section>
 
-<!-- GARAGE -->
-<section id="garageScreen" class="screen">
-  <h2>SELECT YOUR CAR</h2>
-  <p class="subtitle">Choose your favourite machine</p>
-  <div class="car-grid" id="carGrid"></div>
-  <button class="primary" onclick="showPrepare()">CONTINUE →</button>
+<section id="garage" class="screen">
+ <h1 class="heading">SELECT YOUR MACHINE</h1>
+ <p class="muted">Choose your car before entering the road.</p>
+ <div class="carGrid" id="carGrid"></div>
+ <button class="mainBtn" onclick="showPrepare()">CONTINUE →</button>
 </section>
 
-<!-- CAMERA PREPARE -->
-<section id="prepareScreen" class="screen">
-  <h2>READY TO DRIVE?</h2>
-  <p class="subtitle">Allow camera access for hand gesture controls.</p>
-  <video id="webcam" autoplay playsinline muted></video>
-  <p id="prepareStatus">Camera has not started yet.</p>
-  <div>
-    <button class="primary" onclick="startCameraAndGame()">ENABLE CAMERA & PLAY</button>
-    <button class="secondary" onclick="startGame()">PLAY WITHOUT CAMERA</button>
+<section id="prepare" class="screen">
+ <div class="preparePanel">
+  <h1 class="heading">CONTROL SETUP</h1>
+  <p class="muted">Use your webcam or play with touch controls.</p>
+  <video id="prepareVideo" autoplay playsinline muted></video>
+  <p id="cameraStatus">Camera is optional. Touch controls are ready.</p>
+  <div class="setupButtons">
+   <button class="mainBtn" id="cameraButton" onclick="enableCamera()">ENABLE CAMERA</button>
+   <button class="secondaryBtn" onclick="playWithTouch()">PLAY WITH TOUCH</button>
   </div>
-  <button class="secondary" onclick="showGarage()">← BACK TO GARAGE</button>
+  <p class="controls">Mobile: tap buttons or swipe. Desktop: arrow keys or A/D.</p>
+ </div>
 </section>
 
-<!-- GAME -->
-<div id="game">
-  <canvas id="gameCanvas"></canvas>
+<section id="game" class="screen">
+ <div class="topbar">
+  <div class="stat">SCORE: <span id="score">0</span></div>
+  <div class="stat">SPEED: <span id="speed">1.00x</span></div>
+  <div class="stat">LANE: <span id="lane">3</span></div>
+  <button class="mainBtn" style="padding:9px 12px;font-size:11px" onclick="goGarage()">GARAGE</button>
+ </div>
 
-  <div id="hud">
-    <div class="stat">SCORE: <span id="score">0</span></div>
-    <div class="stat">BEST: <span id="highScore">0</span></div>
-    <div class="stat">SPEED: <span id="speed">1.00x</span></div>
-  </div>
-
-  <button id="dhoomBtn" onclick="playDhoom()">🎵 PLAY DHOOM MACHALE</button>
-
-  <div id="cameraStatus">⌨️ Keyboard / Touch Ready</div>
-
-  <div id="controls">
-    <button class="control-btn" id="leftBtn">◀</button>
-    <button class="control-btn" id="rightBtn">▶</button>
-  </div>
+ <div class="gameArea">
+  <canvas id="road"></canvas>
+  <div id="webcamBox"><video id="gameVideo" autoplay playsinline muted></video></div>
+  <div id="webcamLabel">TOUCH CONTROL READY</div>
+  <div id="laneMessage">MOVE LEFT OR RIGHT TO CHANGE LANES</div>
 
   <div id="gameOver">
-    <h2>CRASHED!</h2>
-    <p>YOUR SCORE: <strong id="finalScore">0</strong></p>
-    <p>BEST SCORE: <strong id="finalBest">0</strong></p>
-    <button class="primary" onclick="restartGame()">RACE AGAIN ↻</button>
-    <button class="secondary" onclick="backToGarage()">GARAGE</button>
+   <h2>CRASH!</h2>
+   <p>Your score: <span id="finalScore">0</span></p>
+   <button class="mainBtn" onclick="restartGame()">RACE AGAIN</button>
+   <br><br>
+   <button class="secondaryBtn" onclick="goGarage()">CHANGE CAR</button>
   </div>
-</div>
+ </div>
 
-<audio id="dhoomMusic" src="./dhoom.mp3" preload="auto"></audio>
-<audio id="crashAudio" src="./crash.mp3" preload="auto"></audio>
+ <div class="mobileControls">
+  <button id="leftBtn" aria-label="Move left">◀</button>
+  <button id="rightBtn" aria-label="Move right">▶</button>
+ </div>
+ <p class="controls">Touch buttons • Swipe • Keyboard • Hand gestures</p>
+</section>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+const screens=["intro","garage","prepare","game"];
 
-const cars = [
-  {name:"Lamborghini",color:"#f5d400"},
-  {name:"Porsche",color:"#e8e8e8"},
-  {name:"McLaren",color:"#ff7900"},
-  {name:"Rolls-Royce",color:"#b8c5d8"},
-  {name:"Bugatti",color:"#1678ff"},
-  {name:"Ferrari",color:"#e52525"},
-  {name:"Mercedes AMG",color:"#aaaeb7"},
-  {name:"BMW",color:"#2478ff"}
+function showScreen(id){
+ screens.forEach(s=>$(s).classList.remove("active"));
+ $(id).classList.add("active");
+}
+
+// CAR SELECTION
+let selectedCar=0;
+const cars=[
+ ["Lamborghini","#e9c52e"],
+ ["Porsche","#d8dce5"],
+ ["McLaren","#f28b32"],
+ ["Rolls-Royce","#bfc8d2"],
+ ["Bugatti","#3b8bdb"],
+ ["Ferrari","#e84242"],
+ ["Mercedes AMG","#b8c5d3"],
+ ["BMW","#4a9ce8"]
 ];
 
-let selectedCar=0;
-let W=0,H=0;
-let laneCount=5;
-let sideRatio=.035;
+function carSVG(color){
+ return `<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+ <ellipse cx="50" cy="76" rx="34" ry="68" fill="#05080d"/>
+ <path d="M50 5 Q75 10 76 45 L80 105 Q75 143 50 145 Q25 143 20 105 L24 45 Q25 10 50 5Z" fill="${color}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+ <path d="M30 45 Q50 33 70 45 L65 75 Q50 82 35 75Z" fill="#16374e"/>
+ <path d="M34 85 L66 85 L69 110 Q50 120 31 110Z" fill="#16374e"/>
+ <path d="M30 20 L70 20 L67 32 L33 32Z" fill="#fff" opacity=".7"/>
+ </svg>`;
+}
+function buildGarage(){
+ $("carGrid").innerHTML=cars.map((car,i)=>`
+ <div class="carCard ${i===selectedCar?"selected":""}" onclick="selectCar(${i})">
+ <div class="carArt">${carSVG(car[1])}</div>
+ <div class="carName">${car[0]}</div></div>`).join("");
+}
+function selectCar(i){selectedCar=i;buildGarage()}
+function showGarage(){running=false;cancelAnimationFrame(animationId);showScreen("garage");buildGarage()}
+function showPrepare(){showScreen("prepare")}
+buildGarage();
+
+// GAME CANVAS
+const canvas=$("road");
+const ctx=canvas.getContext("2d");
+let W=600,H=750;
+const sideRatio=.035;
+const laneCount=5;
+
+function resizeCanvas(){
+ const r=canvas.getBoundingClientRect();
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ W=r.width;H=r.height;
+ canvas.width=Math.round(W*dpr);
+ canvas.height=Math.round(H*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function laneWidth(){return W*(1-2*sideRatio)/5}
+function laneCenter(lane){return W*sideRatio+laneWidth()*(lane+.5)}
+
 let playerLane=2;
 let traffic=[];
 let score=0;
-let highScore=Number(localStorage.getItem("gestureHighScore"))||0;
 let roadOffset=0;
 let spawnTimer=0;
 let gameSpeed=1;
+let raceStartTime=0;
 let elapsedSeconds=0;
 let running=false;
 let lastFrame=0;
 let animationId=null;
-let camera=null;
-let handTracker=null;
-let lastHandLane=2;
-let handFilteredX=.5;
-let lastGestureChange=0;
-let pointerStartX=null;
-let pointerStartY=null;
 
-$("highScore").textContent=highScore;
+// CAR DRAWING
+function drawCar(x,y,color,player=false){
+ const w=laneWidth()*.68,h=w*1.85;
+ ctx.save();
+ ctx.translate(x,y);
 
-function showScreen(id){
-  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  $("game").classList.remove("active");
-  $(id).classList.add("active");
+ // Shadow
+ ctx.shadowColor="#000";
+ ctx.shadowBlur=10;
+ ctx.shadowOffsetY=5;
+ ctx.fillStyle="#080b10";
+ ctx.beginPath();
+ ctx.ellipse(0,0,w*.53,h*.49,0,0,Math.PI*2);
+ ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.shadowOffsetY=0;
+
+ // Tyres
+ ctx.fillStyle="#090b0e";
+ [[-w*.48,-h*.30],[w*.31,-h*.30],[-w*.48,h*.23],[w*.31,h*.23]].forEach(([tx,ty])=>{
+  ctx.beginPath();
+  ctx.roundRect(tx,ty,w*.17,h*.23,4);
+  ctx.fill();
+ });
+
+ // Mirrors
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(-w*.59,-h*.23,w*.14,h*.12,3);
+ ctx.roundRect(w*.45,-h*.23,w*.14,h*.12,3);
+ ctx.fill();
+
+ // Main body
+ const body=new Path2D();
+ body.moveTo(-w*.34,h*.48);
+ body.quadraticCurveTo(-w*.51,h*.40,-w*.48,h*.20);
+ body.lineTo(-w*.43,-h*.28);
+ body.quadraticCurveTo(-w*.40,-h*.48,-w*.20,-h*.50);
+ body.lineTo(w*.20,-h*.50);
+ body.quadraticCurveTo(w*.40,-h*.48,w*.43,-h*.28);
+ body.lineTo(w*.48,h*.20);
+ body.quadraticCurveTo(w*.51,h*.40,w*.34,h*.48);
+ body.quadraticCurveTo(0,h*.54,-w*.34,h*.48);
+
+ ctx.fillStyle=color;
+ ctx.fill(body);
+ ctx.strokeStyle="rgba(255,255,255,.45)";
+ ctx.lineWidth=1.4;
+ ctx.stroke(body);
+
+ // Bonnet
+ ctx.fillStyle="rgba(255,255,255,.13)";
+ ctx.beginPath();
+ ctx.moveTo(-w*.32,-h*.27);
+ ctx.quadraticCurveTo(0,-h*.43,w*.32,-h*.27);
+ ctx.lineTo(w*.29,-h*.04);
+ ctx.quadraticCurveTo(0,h*.01,-w*.29,-h*.04);
+ ctx.closePath();
+ ctx.fill();
+
+ // Windshield
+ const glass=ctx.createLinearGradient(0,-h*.30,0,-h*.04);
+ glass.addColorStop(0,"#a8d9e9");
+ glass.addColorStop(.5,"#25475c");
+ glass.addColorStop(1,"#102332");
+ ctx.fillStyle=glass;
+ ctx.beginPath();
+ ctx.moveTo(-w*.31,-h*.05);
+ ctx.lineTo(-w*.25,-h*.29);
+ ctx.quadraticCurveTo(0,-h*.37,w*.25,-h*.29);
+ ctx.lineTo(w*.31,-h*.05);
+ ctx.quadraticCurveTo(0,h*.01,-w*.31,-h*.05);
+ ctx.fill();
+
+ // Roof
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.moveTo(-w*.27,h*.02);
+ ctx.lineTo(-w*.23,-h*.02);
+ ctx.quadraticCurveTo(0,-h*.08,w*.23,-h*.02);
+ ctx.lineTo(w*.27,h*.02);
+ ctx.lineTo(w*.25,h*.17);
+ ctx.quadraticCurveTo(0,h*.23,-w*.25,h*.17);
+ ctx.closePath();
+ ctx.fill();
+
+ // Rear glass
+ ctx.fillStyle="#17364a";
+ ctx.beginPath();
+ ctx.moveTo(-w*.27,h*.23);
+ ctx.quadraticCurveTo(0,h*.18,w*.27,h*.23);
+ ctx.lineTo(w*.23,h*.38);
+ ctx.quadraticCurveTo(0,h*.43,-w*.23,h*.38);
+ ctx.closePath();
+ ctx.fill();
+
+ // Headlights
+ ctx.fillStyle="#fff3bf";
+ ctx.shadowColor="#fff2b0";
+ ctx.shadowBlur=8;
+ ctx.beginPath();
+ ctx.roundRect(-w*.34,-h*.47,w*.20,h*.035,3);
+ ctx.roundRect(w*.14,-h*.47,w*.20,h*.035,3);
+ ctx.fill();
+ ctx.shadowBlur=0;
+
+ // Rear lights
+ ctx.fillStyle="#ff263d";
+ ctx.fillRect(-w*.34,h*.43,w*.22,h*.035);
+ ctx.fillRect(w*.12,h*.43,w*.22,h*.035);
+
+ if(player){
+  ctx.shadowColor="#39dfff";
+  ctx.shadowBlur=14;
+  ctx.strokeStyle="#8ceeff";
+  ctx.lineWidth=2;
+  ctx.stroke(body);
+  ctx.shadowBlur=0;
+ }
+ ctx.restore();
 }
 
-function showGarage(){
-  buildGarage();
-  showScreen("garageScreen");
-}
-
-function buildGarage(){
-  $("carGrid").innerHTML="";
-  cars.forEach((car,i)=>{
-    const b=document.createElement("button");
-    b.className="car-option"+(i===selectedCar?" selected":"");
-    b.innerHTML=`<span class="car-emoji">🏎️</span><strong>${car.name}</strong><br><small>${i===selectedCar?"SELECTED":"SELECT CAR"}</small>`;
-    b.onclick=()=>{
-      selectedCar=i;
-      buildGarage();
-    };
-    $("carGrid").appendChild(b);
-  });
-}
-
-function showPrepare(){
-  showScreen("prepareScreen");
-  $("prepareStatus").textContent="Camera has not started yet.";
-}
-
-const canvas=$("gameCanvas");
-const ctx=canvas.getContext("2d");
-
-function resize(){
-  W=canvas.width=window.innerWidth*devicePixelRatio;
-  H=canvas.height=window.innerHeight*devicePixelRatio;
-}
-window.addEventListener("resize",resize);
-
-function roadLeft(){return W*sideRatio}
-function roadWidth(){return W*(1-2*sideRatio)}
-function laneWidth(){return roadWidth()/laneCount}
-function laneCenter(l){return roadLeft()+laneWidth()*(l+.5)}
-
-function updateHighScore(){
-  if(score>highScore){
-    highScore=score;
-    localStorage.setItem("gestureHighScore",highScore);
-  }
-  $("highScore").textContent=highScore;
-}
-
-function startGame(){
-  stopCamera();
-  showGame();
-  resetRace();
-  running=true;
-  lastFrame=performance.now();
-  animationId=requestAnimationFrame(loop);
-}
-
-function showGame(){
-  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  $("game").classList.add("active");
-  $("gameOver").classList.remove("active");
-  resize();
-}
-
-function resetRace(){
-  traffic=[];
-  score=0;
-  roadOffset=0;
-  spawnTimer=0;
-  playerLane=2;
-  gameSpeed=1;
-  elapsedSeconds=0;
-  $("score").textContent="0";
-  $("speed").textContent="1.00x";
-  $("highScore").textContent=highScore;
-}
-
-async function startCameraAndGame(){
-  try{
-    $("prepareStatus").textContent="Starting camera...";
-    const stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:"user",width:640,height:480},
-      audio:false
-    });
-    $("webcam").srcObject=stream;
-    await $("webcam").play();
-
-    if(typeof Hands==="undefined" || typeof Camera==="undefined"){
-      throw new Error("Gesture libraries could not load.");
-    }
-
-    handTracker=new Hands({
-      locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-    });
-
-    handTracker.setOptions({
-      maxNumHands:1,
-      modelComplexity:0,
-      minDetectionConfidence:.65,
-      minTrackingConfidence:.6
-    });
-
-    handTracker.onResults(results=>{
-      if(!running)return;
-      if(results.multiHandLandmarks && results.multiHandLandmarks.length){
-        const hand=results.multiHandLandmarks[0];
-        const x=(hand[0].x+hand[5].x+hand[9].x+hand[13].x+hand[17].x)/5;
-        handFilteredX=handFilteredX*.65+x*.35;
-
-        // Webcam is mirrored, so reverse horizontal direction.
-        const mirrored=1-handFilteredX;
-        const target=Math.max(0,Math.min(4,Math.floor(mirrored*5)));
-        const now=performance.now();
-
-        if(target!==lastHandLane && now-lastGestureChange>170){
-          playerLane=target;
-          lastHandLane=target;
-          lastGestureChange=now;
-        }
-        $("cameraStatus").textContent="✋ HAND TRACKING ACTIVE";
-      }else{
-        $("cameraStatus").textContent="✋ SHOW YOUR HAND TO CAMERA";
-      }
-    });
-
-    camera=new Camera($("webcam"),{
-      onFrame:async()=>{if(handTracker)await handTracker.send({image:$("webcam")});},
-      width:640,height:480
-    });
-    camera.start();
-    $("prepareStatus").textContent="Camera ready! Game starting...";
-    startGame();
-  }catch(err){
-    console.error(err);
-    $("prepareStatus").textContent="Camera unavailable. Try PLAY WITHOUT CAMERA.";
-  }
-}
-
-function stopCamera(){
-  try{
-    if(camera){camera.stop();camera=null;}
-    if(handTracker){handTracker.close();handTracker=null;}
-    const video=$("webcam");
-    if(video.srcObject){
-      video.srcObject.getTracks().forEach(t=>t.stop());
-      video.srcObject=null;
-    }
-  }catch(e){console.warn(e);}
-}
-
-function moveLane(direction){
-  if(!running)return;
-  playerLane=Math.max(0,Math.min(4,playerLane+direction));
-}
-
-$("leftBtn").addEventListener("click",()=>moveLane(-1));
-$("rightBtn").addEventListener("click",()=>moveLane(1));
-
-window.addEventListener("keydown",e=>{
-  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
-    e.preventDefault();moveLane(-1);
-  }
-  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
-    e.preventDefault();moveLane(1);
-  }
-});
-
-canvas.addEventListener("touchstart",e=>{
-  pointerStartX=e.touches[0].clientX;
-  pointerStartY=e.touches[0].clientY;
-},{passive:true});
-
-canvas.addEventListener("touchend",e=>{
-  if(pointerStartX===null)return;
-  const dx=e.changedTouches[0].clientX-pointerStartX;
-  if(Math.abs(dx)>25)moveLane(dx>0?1:-1);
-  pointerStartX=null;
-},{passive:true});
-
-function spawnTraffic(){
-  const lane=Math.floor(Math.random()*5);
-  const colors=["#ff3535","#168cff","#f2b900","#e9e9e9","#21b879","#a64cff"];
-  traffic.push({
-    lane,
-    y:-160,
-    color:colors[Math.floor(Math.random()*colors.length)],
-    speed:Math.random()*.15+.9
-  });
-}
-
-function update(dt){
-  elapsedSeconds+=dt;
-  gameSpeed=Math.min(3.5,1+Math.floor(elapsedSeconds/15)*.25);
-  roadOffset+=dt*420*gameSpeed;
-
-  spawnTimer+=dt;
-  if(spawnTimer>Math.max(.45,1.15-gameSpeed*.15)){
-    spawnTraffic();
-    spawnTimer=0;
-  }
-
-  const playerY=H*.78;
-  const playerX=laneCenter(playerLane);
-
-  for(let i=traffic.length-1;i>=0;i--){
-    const car=traffic[i];
-    car.y+=dt*430*gameSpeed*car.speed;
-
-    const dx=Math.abs(laneCenter(car.lane)-playerX);
-    const dy=Math.abs(car.y-playerY);
-
-    if(dx<laneWidth()*.65 && dy<H*.085){
-      endGame();
-      return;
-    }
-
-    if(car.y>H+150){
-      traffic.splice(i,1);
-      score+=10;
-      $("score").textContent=score;
-      updateHighScore();
-    }
-  }
-  $("speed").textContent=gameSpeed.toFixed(2)+"x";
-}
-
+// ROAD DRAWING
 function drawRoad(){
-  ctx.fillStyle="#287b39";
-  ctx.fillRect(0,0,W,H);
+ const side=W*sideRatio;
+ const roadW=W-side*2;
 
-  const left=roadLeft();
-  const width=roadWidth();
+ ctx.fillStyle="#777c7b";
+ ctx.fillRect(0,0,W,H);
 
-  ctx.fillStyle="#30353d";
-  ctx.fillRect(left,0,width,H);
+ // Pavement tiles
+ const tile=(roadOffset*.8)%65;
+ ctx.strokeStyle="#aeb3ae";
+ ctx.lineWidth=2;
+ for(let y=-65+tile;y<H;y+=65){
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(side,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W-side,y);ctx.lineTo(W,y);ctx.stroke();
+ }
 
-  // Road edges
-  ctx.fillStyle="#b6b8bc";
-  ctx.fillRect(left-9,0,9,H);
-  ctx.fillRect(left+width,0,9,H);
+ // Asphalt
+ ctx.fillStyle="#292f35";
+ ctx.fillRect(side,0,roadW,H);
 
-  // Pavement
-  ctx.fillStyle="#777d83";
-  ctx.fillRect(0,0,left-9,H);
-  ctx.fillRect(left+width+9,0,W-left-width-9,H);
+ // Road edges
+ ctx.fillStyle="#f4f4e9";
+ ctx.fillRect(side+2,0,3,H);
+ ctx.fillRect(W-side-5,0,3,H);
 
-  // Road lane markings
-  ctx.strokeStyle="#f7f7f7";
-  ctx.lineWidth=Math.max(3,W*.003);
-  ctx.setLineDash([35*devicePixelRatio,30*devicePixelRatio]);
-  ctx.lineDashOffset=-roadOffset%(65*devicePixelRatio);
+ // Five lanes
+ ctx.strokeStyle="#e7e7d7";
+ ctx.lineWidth=2;
+ ctx.setLineDash([30,25]);
+ ctx.lineDashOffset=-roadOffset;
+ for(let i=1;i<5;i++){
+  const x=side+roadW*i/5;
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+ }
+ ctx.setLineDash([]);
 
-  for(let i=1;i<laneCount;i++){
-    const x=left+laneWidth()*i;
-    ctx.beginPath();
-    ctx.moveTo(x,0);
-    ctx.lineTo(x,H);
-    ctx.stroke();
+ // Zebra crossing
+ const crossingY=(roadOffset*1.5)%(H+240)-150;
+ if(crossingY>-80&&crossingY<H){
+  for(let i=0;i<8;i++){
+   ctx.fillStyle="#d9dedb";
+   ctx.fillRect(side+8+i*(roadW-16)/8,crossingY,(roadW-24)/8,15);
   }
-  ctx.setLineDash([]);
+ }
 
-  // Roadside dashed markings
-  ctx.fillStyle="#f8e6a0";
-  for(let y=-80+(roadOffset%100);y<H;y+=100){
-    ctx.fillRect(left-7,y,5,45);
-    ctx.fillRect(left+width+2,y,5,45);
-  }
-
-  // Occasional zebra crossing
-  const crossingY=(roadOffset*1.2)%(H+260)-150;
-  if(crossingY>0&&crossingY<H){
-    ctx.fillStyle="#e5e5e5";
-    for(let i=0;i<9;i++){
-      ctx.fillRect(left+10+i*(width-20)/9,crossingY,Math.max(5,width/65),25*devicePixelRatio);
-    }
-  }
-}
-
-function drawCar(x,y,color,isPlayer=false){
-  const carW=laneWidth()*.58;
-  const carH=carW*1.65;
-
-  ctx.save();
-  ctx.translate(x,y);
-
-  // Shadow
-  ctx.fillStyle="#0008";
-  ctx.beginPath();
-  ctx.ellipse(0,carH*.1,carW*.62,carH*.52,0,0,Math.PI*2);
-  ctx.fill();
-
-  // Wheels
-  ctx.fillStyle="#090b10";
-  for(const side of [-1,1]){
-    ctx.fillRect(side*carW*.48-carW*.08,-carH*.3,carW*.16,carH*.25);
-    ctx.fillRect(side*carW*.48-carW*.08,carH*.12,carW*.16,carH*.25);
-  }
-
-  // Main body
-  ctx.fillStyle=color;
-  ctx.beginPath();
-  ctx.roundRect(-carW*.42,-carH*.5,carW*.84,carH,carW*.2);
-  ctx.fill();
-
-  // Front bonnet
-  ctx.fillStyle=isPlayer?"#ffffff55":"#ffffff33";
-  ctx.beginPath();
-  ctx.roundRect(-carW*.31,-carH*.43,carW*.62,carH*.25,carW*.1);
-  ctx.fill();
-
-  // Windshield
-  ctx.fillStyle="#172b3d";
-  ctx.beginPath();
-  ctx.roundRect(-carW*.31,-carH*.13,carW*.62,carH*.25,carW*.1);
-  ctx.fill();
-
-  // Rear glass
-  ctx.fillStyle="#152538";
-  ctx.beginPath();
-  ctx.roundRect(-carW*.29,carH*.19,carW*.58,carH*.16,carW*.07);
-  ctx.fill();
-
-  // Lights
-  ctx.fillStyle="#fff7bf";
-  ctx.fillRect(-carW*.32,-carH*.47,carW*.18,carH*.045);
-  ctx.fillRect(carW*.14,-carH*.47,carW*.18,carH*.045);
-
-  ctx.fillStyle="#ff2424";
-  ctx.fillRect(-carW*.32,carH*.43,carW*.18,carH*.045);
-  ctx.fillRect(carW*.14,carH*.43,carW*.18,carH*.045);
-
-  ctx.restore();
+ // Roadside signs
+ for(let y=-100+((roadOffset*1.1)%220);y<H;y+=220){
+  ctx.fillStyle="#d8d8d8";
+  ctx.fillRect(5,y,4,38);
+  ctx.fillRect(W-9,y,4,38);
+  ctx.fillStyle="#e64b43";
+  ctx.beginPath();ctx.arc(7,y,8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(W-7,y,8,0,Math.PI*2);ctx.fill();
+ }
 }
 
 function draw(){
-  ctx.clearRect(0,0,W,H);
-  drawRoad();
-
-  traffic.forEach(car=>{
-    drawCar(laneCenter(car.lane),car.y,car.color,false);
-  });
-
-  drawCar(laneCenter(playerLane),H*.78,cars[selectedCar].color,true);
+ ctx.clearRect(0,0,W,H);
+ drawRoad();
+ traffic.forEach(t=>drawCar(laneCenter(t.lane),t.y,t.color));
+ drawCar(laneCenter(playerLane),H*.81,cars[selectedCar][1],true);
 }
 
-function loop(now){
-  if(!running)return;
-  const dt=Math.min((now-lastFrame)/1000,.04);
-  lastFrame=now;
-  update(dt);
-  if(!running)return;
-  draw();
-  animationId=requestAnimationFrame(loop);
+function spawnTraffic(){
+ const colors=["#e74c3c","#f1f1f1","#2f93d1","#d6b34a","#777"];
+ const lane=Math.floor(Math.random()*5);
+ if(traffic.some(t=>t.lane===lane&&t.y<150))return;
+ traffic.push({lane,y:-100,color:colors[Math.floor(Math.random()*colors.length)]});
 }
 
+function collision(){
+ const playerY=H*.81;
+ return traffic.some(t=>t.lane===playerLane&&Math.abs(t.y-playerY)<laneWidth()*.9);
+}
+
+// SPEED: +0.25x EVERY 15 SECONDS
+function update(dt){
+ if(!running)return;
+
+ elapsedSeconds=(performance.now()-raceStartTime)/1000;
+ gameSpeed=Math.min(3.5,1+Math.floor(elapsedSeconds/15)*.25);
+
+ const step=dt/16.67;
+ roadOffset+=5*gameSpeed*step;
+ spawnTimer+=dt;
+
+ const spawnInterval=Math.max(400,1100-(gameSpeed-1)*250);
+ if(spawnTimer>spawnInterval){
+  spawnTraffic();
+  spawnTimer=0;
+ }
+
+ traffic.forEach(t=>t.y+=5.5*gameSpeed*step);
+
+ const passed=traffic.filter(t=>t.y>H+100).length;
+ traffic=traffic.filter(t=>t.y<=H+100);
+ score+=passed*10;
+
+ $("score").textContent=score;
+ $("speed").textContent=gameSpeed.toFixed(2)+"x";
+ $("lane").textContent=playerLane+1;
+
+ if(collision())endGame();
+}
+
+function loop(time){
+ if(!running)return;
+ const dt=Math.min(time-lastFrame||16,40);
+ lastFrame=time;
+ update(dt);
+ if(!running)return;
+ draw();
+ animationId=requestAnimationFrame(loop);
+}
+
+// AUDIO
+let audioContext=null;
+function initAudio(){
+ try{
+  if(!audioContext){
+   audioContext=new(window.AudioContext||window.webkitAudioContext)();
+  }
+  if(audioContext.state==="suspended")audioContext.resume();
+ }catch(e){}
+}
 function crashSound(){
-  const audio=$("crashAudio");
-  audio.currentTime=0;
-  audio.play().catch(err=>console.warn("Crash audio could not play:",err));
+    const audio = document.getElementById("crashAudio");
+    audio.pause();
+    audio.currentTime = 0;
+    audio.play().catch(error => {
+        console.log("Crash audio could not play:", error);
+    });
+}
+// EVERY RACE STARTS FROM A CLEAN 1.00x
+function startGame(){
+ cancelAnimationFrame(animationId);
+
+ traffic=[];
+ score=0;
+ roadOffset=0;
+ spawnTimer=0;
+ playerLane=2;
+
+ gameSpeed=1;
+ elapsedSeconds=0;
+ raceStartTime=performance.now();
+
+ $("score").textContent="0";
+ $("speed").textContent="1.00x";
+ $("lane").textContent="3";
+ $("gameOver").classList.remove("show");
+
+ resizeCanvas();
+ initAudio();
+
+ running=true;
+ lastFrame=performance.now();
+ draw();
+ animationId=requestAnimationFrame(loop);
 }
 
 function endGame(){
-  if(!running)return;
-  running=false;
-  cancelAnimationFrame(animationId);
-  updateHighScore();
-  crashSound();
+ if(!running)return;
 
-  $("finalScore").textContent=score;
-  $("finalBest").textContent=highScore;
-  $("gameOver").classList.add("active");
+ running=false;
+ cancelAnimationFrame(animationId);
 
-  gameSpeed=1;
-  $("speed").textContent="1.00x";
-  stopCamera();
+ // Reset speed immediately after crash
+ gameSpeed=1;
+ elapsedSeconds=0;
+ $("speed").textContent="1.00x";
+
+ $("finalScore").textContent=score;
+ $("gameOver").classList.add("show");
+ crashSound();
 }
 
 function restartGame(){
-  startGame();
+ startGame();
 }
 
-function backToGarage(){
-  running=false;
-  cancelAnimationFrame(animationId);
-  stopCamera();
-  $("dhoomMusic").pause();
-  $("dhoomMusic").currentTime=0;
-  $("dhoomBtn").textContent="🎵 PLAY DHOOM MACHALE";
-  $("dhoomBtn").classList.remove("playing");
-  showGarage();
+function goGarage(){
+ running=false;
+ cancelAnimationFrame(animationId);
+ showGarage();
 }
 
-async function playDhoom(){
-  const music=$("dhoomMusic");
-  const btn=$("dhoomBtn");
-
-  try{
-    if(music.paused){
-      music.currentTime=0;
-      await music.play();
-      btn.textContent="⏹ STOP DHOOM";
-      btn.classList.add("playing");
-    }else{
-      music.pause();
-      music.currentTime=0;
-      btn.textContent="🎵 PLAY DHOOM MACHALE";
-      btn.classList.remove("playing");
-    }
-  }catch(error){
-    console.error("Dhoom audio error:",error);
-    alert("Music could not play. Check that dhoom.mp3 is uploaded beside index.html.");
-  }
+// LANE CONTROLS
+function moveLeft(){
+ if(!running)return;
+ playerLane=Math.max(0,playerLane-1);
+ $("lane").textContent=playerLane+1;
+}
+function moveRight(){
+ if(!running)return;
+ playerLane=Math.min(4,playerLane+1);
+ $("lane").textContent=playerLane+1;
 }
 
-$("dhoomMusic").addEventListener("ended",()=>{
-  $("dhoomBtn").textContent="🎵 PLAY DHOOM MACHALE";
-  $("dhoomBtn").classList.remove("playing");
+$("leftBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ moveLeft();
+});
+$("rightBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ moveRight();
 });
 
-buildGarage();
-resize();
+// Swipe controls on the canvas
+let touchStartX=0,touchStartY=0;
+canvas.addEventListener("touchstart",e=>{
+ const t=e.changedTouches[0];
+ touchStartX=t.clientX;
+ touchStartY=t.clientY;
+},{passive:true});
+
+canvas.addEventListener("touchend",e=>{
+ const t=e.changedTouches[0];
+ const dx=t.clientX-touchStartX;
+ const dy=t.clientY-touchStartY;
+ if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){
+  if(dx<0)moveLeft();
+  else moveRight();
+ }
+},{passive:true});
+
+// KEYBOARD CONTROLS
+window.addEventListener("keydown",e=>{
+ if(!running)return;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
+  e.preventDefault();
+  moveLeft();
+ }
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
+  e.preventDefault();
+  moveRight();
+ }
+});
+
+// CAMERA / HAND TRACKING
+let camera=null;
+let hands=null;
+let cameraReady=false;
+let cameraStarting=false;
+let cameraStream=null;
+let filteredX=null;
+let detectedLane=2;
+
+const DEAD_ZONE=.018;
+
+function palmCenter(hand){
+ const ids=[0,5,9,13,17];
+ const weights=[1,1.2,1.4,1.2,1];
+ let sum=0,total=0;
+ for(let i=0;i<ids.length;i++){
+  sum+=hand[ids[i]].x*weights[i];
+  total+=weights[i];
+ }
+ return sum/total;
+}
+
+function getLane(x){
+ const raw=Math.min(4,Math.floor(x*5));
+ if(raw>detectedLane){
+  if(x<(detectedLane+1)/5+DEAD_ZONE)return detectedLane;
+ }
+ if(raw<detectedLane){
+  if(x>detectedLane/5-DEAD_ZONE)return detectedLane;
+ }
+ detectedLane=raw;
+ return detectedLane;
+}
+
+async function enableCamera(){
+ if(cameraReady||cameraStarting)return;
+
+ cameraStarting=true;
+ $("cameraStatus").textContent="Starting camera...";
+ $("cameraButton").disabled=true;
+
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error("Camera needs HTTPS or localhost.");
+  }
+
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{
+    width:{ideal:640},
+    height:{ideal:480},
+    frameRate:{ideal:30,max:60},
+    facingMode:"user"
+   },
+   audio:false
+  });
+
+  $("prepareVideo").srcObject=cameraStream;
+  $("gameVideo").srcObject=cameraStream;
+  await $("prepareVideo").play();
+
+  hands=new Hands({
+   locateFile:file=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+file
+  });
+  hands.setOptions({
+   maxNumHands:1,
+   modelComplexity:0,
+   minDetectionConfidence:.7,
+   minTrackingConfidence:.7
+  });
+
+  hands.onResults(results=>{
+   if(results.multiHandLandmarks&&results.multiHandLandmarks.length){
+    const hand=results.multiHandLandmarks[0];
+    const x=1-palmCenter(hand);
+
+    if(filteredX===null)filteredX=x;
+    else filteredX=filteredX*.25+x*.75;
+
+    const lane=getLane(filteredX);
+    if(running)playerLane=lane;
+
+    $("webcamLabel").textContent="HAND LOCKED • "+(lane+1);
+    $("webcamLabel").style.color="#4ade80";
+    $("cameraStatus").textContent="HAND DETECTED ✓";
+    $("cameraStatus").style.color="#4ade80";
+    $("laneMessage").textContent="HAND CONTROL ACTIVE • LANE "+(lane+1);
+   }else{
+    $("webcamLabel").textContent="SEARCHING FOR HAND";
+    $("webcamLabel").style.color="#fbbf24";
+    $("cameraStatus").textContent="Show your palm to the camera";
+   }
+  });
+
+  camera=new Camera($("prepareVideo"),{
+   onFrame:async()=>{
+    if(hands&&cameraStream)await hands.send({image:$("prepareVideo")});
+   },
+   width:640,
+   height:480
+  });
+
+  await camera.start();
+
+  cameraReady=true;
+  cameraStarting=false;
+  $("cameraStatus").textContent="CAMERA READY ✓";
+  $("cameraStatus").style.color="#4ade80";
+  $("cameraButton").textContent="START RACE";
+  $("cameraButton").disabled=false;
+  $("cameraButton").onclick=()=>{
+   showScreen("game");
+   startGame();
+  };
+
+ }catch(err){
+  cameraStarting=false;
+  $("cameraButton").disabled=false;
+  $("cameraStatus").textContent="Camera unavailable: "+err.message;
+  $("cameraStatus").style.color="#ff6474";
+ }
+}
+
+function playWithTouch(){
+ showScreen("game");
+ startGame();
+}
+
+// Initial setup
+window.addEventListener("resize",()=>{
+ if($("game").classList.contains("active"))resizeCanvas();
+});
 </script>
+  <audio id="crashAudio" src="crash.mp3" preload="auto"></audio>
 </body>
 </html>
