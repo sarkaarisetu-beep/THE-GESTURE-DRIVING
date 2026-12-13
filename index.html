@@ -11,6 +11,40 @@
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
 
 <style>
+ #dhoomBtn {
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    background: linear-gradient(135deg, #ff8c00, #ff3030);
+    color: white;
+    border: 2px solid #ffd166;
+    border-radius: 12px;
+    padding: 15px 12px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 20px #ff450088;
+}
+
+#dhoomBtn:active {
+    transform: translateY(-50%) scale(.95);
+}
+
+#dhoomMusic {
+    display: none;
+}
+
+@media(max-width:700px) {
+    #dhoomBtn {
+        right: 5px;
+        top: 35%;
+        writing-mode: vertical-rl;
+        padding: 12px 9px;
+        font-size: 11px;
+    }
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;min-height:100%;background:#070b14;color:white;font-family:Arial,sans-serif}
 body{overscroll-behavior:none}
@@ -719,7 +753,27 @@ function playWithTouch(){
 window.addEventListener("resize",()=>{
  if($("game").classList.contains("active"))resizeCanvas();
 });
+ function playDhoom() {
+    const music = document.getElementById("dhoomMusic");
+
+    if (music.paused) {
+        music.currentTime = 0;
+        music.play();
+        document.getElementById("dhoomBtn").textContent =
+            "⏸ STOP DHOOM MACHALE";
+    } else {
+        music.pause();
+        music.currentTime = 0;
+        document.getElementById("dhoomBtn").textContent =
+            "🎵 PLAY DHOOM MACHALE";
+    }
+}
 </script>
  <audio id="crashAudio" src="crash.mp3" preload="auto"></audio>
+ <button id="dhoomBtn" onclick="playDhoom()">
+    🎵 PLAY DHOOM MACHALE
+</button>
+
+<video id="dhoomMusic" src="dhoom.mp4" preload="auto"></video>
 </body>
 </html>
